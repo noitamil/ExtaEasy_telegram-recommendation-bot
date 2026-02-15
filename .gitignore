@@ -1,0 +1,19 @@
+# env
+.env
+
+# python
+__pycache__/
+*.pyc
+
+# venv
+.venvfeb/
+
+# ide
+.idea/
+
+# mac
+__MACOSX/
+.DS_Store
+
+# exports
+exportToHTML/

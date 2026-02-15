@@ -1,0 +1,449 @@
+[
+  {
+    "id": "P0001",
+    "name": "Наездница",
+    "tags": ["female_top", "high_control", "medium_depth"],
+    "base_vector": {"depth": 0.65, "tilt": 0.0, "hip_open": 0.70, "lumbar_load": 0.25, "knee_load": 0.35, "control_depth": 0.90, "rhythm_intensity": 0.55, "closeness": 0.70, "front_pressure": 0.40, "back_pressure": 0.35},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "наклон вперёд", "delta": {"tilt": 0.35, "depth": 0.10}},
+      {"id": "R3", "label": "наклон назад", "delta": {"tilt": -0.35, "front_pressure": 0.10}}
+    ]
+  },
+  {
+    "id": "P0002",
+    "name": "Наездница низко",
+    "tags": ["female_top", "high_control", "low_depth"],
+    "base_vector": {"depth": 0.50, "tilt": 0.05, "hip_open": 0.65, "lumbar_load": 0.20, "knee_load": 0.30, "control_depth": 0.92, "rhythm_intensity": 0.45, "closeness": 0.75, "front_pressure": 0.45, "back_pressure": 0.25},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "медленно", "delta": {"rhythm_intensity": -0.20}},
+      {"id": "R3", "label": "шире бёдра", "delta": {"hip_open": 0.10}}
+    ]
+  },
+  {
+    "id": "P0003",
+    "name": "Женщина сверху лицом к партнёру",
+    "tags": ["female_top", "high_control", "high_closeness"],
+    "base_vector": {"depth": 0.55, "tilt": 0.0, "hip_open": 0.60, "lumbar_load": 0.20, "knee_load": 0.30, "control_depth": 0.88, "rhythm_intensity": 0.50, "closeness": 0.85, "front_pressure": 0.40, "back_pressure": 0.30},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "наклон вперёд", "delta": {"tilt": 0.25, "closeness": 0.05}},
+      {"id": "R3", "label": "наклон назад", "delta": {"tilt": -0.25, "front_pressure": 0.10}}
+    ]
+  },
+  {
+    "id": "P0004",
+    "name": "Женщина сверху спиной к партнёру",
+    "tags": ["female_top", "high_control", "medium_depth"],
+    "base_vector": {"depth": 0.65, "tilt": -0.10, "hip_open": 0.65, "lumbar_load": 0.30, "knee_load": 0.35, "control_depth": 0.85, "rhythm_intensity": 0.55, "closeness": 0.45, "front_pressure": 0.25, "back_pressure": 0.55},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "наклон вперёд", "delta": {"tilt": 0.20, "depth": 0.05}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.15}}
+    ]
+  },
+  {
+    "id": "P0005",
+    "name": "Наездница с опорой",
+    "tags": ["female_top", "high_control", "low_lumbar_load"],
+    "base_vector": {"depth": 0.60, "tilt": 0.05, "hip_open": 0.65, "lumbar_load": 0.18, "knee_load": 0.28, "control_depth": 0.92, "rhythm_intensity": 0.50, "closeness": 0.75, "front_pressure": 0.40, "back_pressure": 0.30},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "наклон вперёд", "delta": {"tilt": 0.30, "depth": 0.08}},
+      {"id": "R3", "label": "короткая амплитуда", "delta": {"rhythm_intensity": -0.10, "control_depth": 0.03}}
+    ]
+  },
+
+  {
+    "id": "P0006",
+    "name": "Миссионерская",
+    "tags": ["male_top", "high_closeness", "medium_depth"],
+    "base_vector": {"depth": 0.55, "tilt": 0.0, "hip_open": 0.55, "lumbar_load": 0.25, "knee_load": 0.20, "control_depth": 0.55, "rhythm_intensity": 0.50, "closeness": 0.90, "front_pressure": 0.45, "back_pressure": 0.25},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "подушка под таз", "delta": {"tilt": 0.25, "depth": 0.10, "lumbar_load": -0.05}},
+      {"id": "R3", "label": "ноги выше", "delta": {"hip_open": 0.10, "depth": 0.10}}
+    ]
+  },
+  {
+    "id": "P0007",
+    "name": "Миссионерская мягко",
+    "tags": ["male_top", "high_closeness", "low_depth"],
+    "base_vector": {"depth": 0.45, "tilt": 0.05, "hip_open": 0.50, "lumbar_load": 0.20, "knee_load": 0.15, "control_depth": 0.60, "rhythm_intensity": 0.35, "closeness": 0.92, "front_pressure": 0.40, "back_pressure": 0.20},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "медленно", "delta": {"rhythm_intensity": -0.15}},
+      {"id": "R3", "label": "ноги ближе", "delta": {"hip_open": -0.10, "control_depth": 0.05}}
+    ]
+  },
+  {
+    "id": "P0008",
+    "name": "С поднятыми бёдрами",
+    "tags": ["male_top", "high_depth"],
+    "base_vector": {"depth": 0.70, "tilt": 0.20, "hip_open": 0.55, "lumbar_load": 0.30, "knee_load": 0.20, "control_depth": 0.50, "rhythm_intensity": 0.55, "closeness": 0.85, "front_pressure": 0.45, "back_pressure": 0.30},
+    "ranges": [
+      {"id": "R1", "label": "подушка под таз", "delta": {"tilt": 0.15, "depth": 0.10}},
+      {"id": "R2", "label": "медленно", "delta": {"rhythm_intensity": -0.15}},
+      {"id": "R3", "label": "контроль глубины", "delta": {"control_depth": 0.08, "depth": -0.05}}
+    ]
+  },
+  {
+    "id": "P0009",
+    "name": "Ноги на плечах",
+    "tags": ["male_top", "high_depth"],
+    "base_vector": {"depth": 0.85, "tilt": 0.10, "hip_open": 0.75, "lumbar_load": 0.45, "knee_load": 0.25, "control_depth": 0.35, "rhythm_intensity": 0.65, "closeness": 0.80, "front_pressure": 0.55, "back_pressure": 0.25},
+    "ranges": [
+      {"id": "R1", "label": "осторожно", "delta": {"depth": -0.10, "control_depth": 0.10}},
+      {"id": "R2", "label": "медленно", "delta": {"rhythm_intensity": -0.20}},
+      {"id": "R3", "label": "ноги ниже", "delta": {"hip_open": -0.10, "depth": -0.05}}
+    ]
+  },
+  {
+    "id": "P0010",
+    "name": "Скрещенные ноги",
+    "tags": ["male_top", "low_depth", "high_closeness"],
+    "base_vector": {"depth": 0.40, "tilt": 0.05, "hip_open": 0.25, "lumbar_load": 0.15, "knee_load": 0.10, "control_depth": 0.70, "rhythm_intensity": 0.35, "closeness": 0.92, "front_pressure": 0.35, "back_pressure": 0.20},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "медленно", "delta": {"rhythm_intensity": -0.10}},
+      {"id": "R3", "label": "чуть шире", "delta": {"hip_open": 0.10}}
+    ]
+  },
+
+  {
+    "id": "P0011",
+    "name": "Ложки",
+    "tags": ["side", "low_lumbar_load", "high_closeness"],
+    "base_vector": {"depth": 0.45, "tilt": 0.0, "hip_open": 0.30, "lumbar_load": 0.10, "knee_load": 0.10, "control_depth": 0.80, "rhythm_intensity": 0.35, "closeness": 0.85, "front_pressure": 0.35, "back_pressure": 0.30},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "ноги чуть шире", "delta": {"hip_open": 0.15}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.10}}
+    ]
+  },
+  {
+    "id": "P0012",
+    "name": "Боковая лицом к лицу",
+    "tags": ["side", "high_closeness"],
+    "base_vector": {"depth": 0.40, "tilt": 0.0, "hip_open": 0.35, "lumbar_load": 0.15, "knee_load": 0.15, "control_depth": 0.75, "rhythm_intensity": 0.35, "closeness": 0.90, "front_pressure": 0.40, "back_pressure": 0.20},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "ноги ближе", "delta": {"hip_open": -0.10, "control_depth": 0.05}},
+      {"id": "R3", "label": "ноги шире", "delta": {"hip_open": 0.10}}
+    ]
+  },
+  {
+    "id": "P0013",
+    "name": "Боковая с контролем глубины",
+    "tags": ["side", "high_control", "low_depth"],
+    "base_vector": {"depth": 0.38, "tilt": 0.0, "hip_open": 0.30, "lumbar_load": 0.12, "knee_load": 0.12, "control_depth": 0.85, "rhythm_intensity": 0.30, "closeness": 0.82, "front_pressure": 0.35, "back_pressure": 0.18},
+    "ranges": [
+      {"id": "R1", "label": "медленно", "delta": {"rhythm_intensity": -0.10}},
+      {"id": "R2", "label": "чуть глубже", "delta": {"depth": 0.08, "control_depth": -0.05}},
+      {"id": "R3", "label": "минимальная глубина", "delta": {"depth": -0.08, "control_depth": 0.05}}
+    ]
+  },
+  {
+    "id": "P0014",
+    "name": "Боковая сзади",
+    "tags": ["side", "rear_entry"],
+    "base_vector": {"depth": 0.55, "tilt": 0.15, "hip_open": 0.35, "lumbar_load": 0.18, "knee_load": 0.18, "control_depth": 0.65, "rhythm_intensity": 0.45, "closeness": 0.55, "front_pressure": 0.20, "back_pressure": 0.45},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "медленно", "delta": {"rhythm_intensity": -0.15}},
+      {"id": "R3", "label": "контроль глубины", "delta": {"control_depth": 0.08, "depth": -0.05}}
+    ]
+  },
+  {
+    "id": "P0015",
+    "name": "Боковая с подушкой",
+    "tags": ["side", "low_lumbar_load"],
+    "base_vector": {"depth": 0.45, "tilt": 0.10, "hip_open": 0.40, "lumbar_load": 0.10, "knee_load": 0.15, "control_depth": 0.75, "rhythm_intensity": 0.35, "closeness": 0.80, "front_pressure": 0.35, "back_pressure": 0.25},
+    "ranges": [
+      {"id": "R1", "label": "подушка", "delta": {"tilt": 0.10, "lumbar_load": -0.05}},
+      {"id": "R2", "label": "ноги ближе", "delta": {"hip_open": -0.10}},
+      {"id": "R3", "label": "ноги шире", "delta": {"hip_open": 0.10}}
+    ]
+  },
+
+  {
+    "id": "P0016",
+    "name": "Doggy",
+    "tags": ["rear_entry", "high_depth"],
+    "base_vector": {"depth": 0.85, "tilt": 0.40, "hip_open": 0.50, "lumbar_load": 0.60, "knee_load": 0.40, "control_depth": 0.25, "rhythm_intensity": 0.70, "closeness": 0.30, "front_pressure": 0.20, "back_pressure": 0.60},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "медленно", "delta": {"rhythm_intensity": -0.20}},
+      {"id": "R3", "label": "меньше глубины", "delta": {"depth": -0.12, "control_depth": 0.08}}
+    ]
+  },
+  {
+    "id": "P0017",
+    "name": "Сзади с опорой",
+    "tags": ["rear_entry"],
+    "base_vector": {"depth": 0.75, "tilt": 0.35, "hip_open": 0.45, "lumbar_load": 0.50, "knee_load": 0.35, "control_depth": 0.30, "rhythm_intensity": 0.60, "closeness": 0.35, "front_pressure": 0.18, "back_pressure": 0.55},
+    "ranges": [
+      {"id": "R1", "label": "наклон вперёд", "delta": {"tilt": 0.20, "depth": 0.08}},
+      {"id": "R2", "label": "прямо", "delta": {}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.15}}
+    ]
+  },
+  {
+    "id": "P0018",
+    "name": "Сзади мягко",
+    "tags": ["rear_entry", "medium_depth"],
+    "base_vector": {"depth": 0.65, "tilt": 0.25, "hip_open": 0.40, "lumbar_load": 0.40, "knee_load": 0.30, "control_depth": 0.40, "rhythm_intensity": 0.45, "closeness": 0.35, "front_pressure": 0.15, "back_pressure": 0.45},
+    "ranges": [
+      {"id": "R1", "label": "медленно", "delta": {"rhythm_intensity": -0.15}},
+      {"id": "R2", "label": "меньше глубины", "delta": {"depth": -0.10, "control_depth": 0.08}},
+      {"id": "R3", "label": "чуть шире", "delta": {"hip_open": 0.10}}
+    ]
+  },
+  {
+    "id": "P0019",
+    "name": "Сзади на боку",
+    "tags": ["rear_entry", "side"],
+    "base_vector": {"depth": 0.60, "tilt": 0.20, "hip_open": 0.35, "lumbar_load": 0.25, "knee_load": 0.20, "control_depth": 0.55, "rhythm_intensity": 0.45, "closeness": 0.55, "front_pressure": 0.18, "back_pressure": 0.42},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "медленно", "delta": {"rhythm_intensity": -0.10}},
+      {"id": "R3", "label": "контроль глубины", "delta": {"control_depth": 0.10, "depth": -0.06}}
+    ]
+  },
+  {
+    "id": "P0020",
+    "name": "Сзади с минимальным раскрытием",
+    "tags": ["rear_entry", "low_hip_open"],
+    "base_vector": {"depth": 0.55, "tilt": 0.20, "hip_open": 0.25, "lumbar_load": 0.30, "knee_load": 0.20, "control_depth": 0.55, "rhythm_intensity": 0.40, "closeness": 0.40, "front_pressure": 0.12, "back_pressure": 0.40},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "меньше глубины", "delta": {"depth": -0.10, "control_depth": 0.08}},
+      {"id": "R3", "label": "чуть шире", "delta": {"hip_open": 0.10}}
+    ]
+  },
+
+  {
+    "id": "P0021",
+    "name": "Сидя лицом к лицу",
+    "tags": ["seated", "high_control", "high_closeness"],
+    "base_vector": {"depth": 0.45, "tilt": 0.0, "hip_open": 0.45, "lumbar_load": 0.20, "knee_load": 0.25, "control_depth": 0.75, "rhythm_intensity": 0.40, "closeness": 0.95, "front_pressure": 0.40, "back_pressure": 0.25},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "наклон вперёд", "delta": {"tilt": 0.25, "closeness": 0.05}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.10}}
+    ]
+  },
+  {
+    "id": "P0022",
+    "name": "Сидя с контролем глубины",
+    "tags": ["seated", "high_control", "low_depth"],
+    "base_vector": {"depth": 0.38, "tilt": 0.0, "hip_open": 0.40, "lumbar_load": 0.18, "knee_load": 0.22, "control_depth": 0.85, "rhythm_intensity": 0.30, "closeness": 0.90, "front_pressure": 0.35, "back_pressure": 0.20},
+    "ranges": [
+      {"id": "R1", "label": "медленно", "delta": {"rhythm_intensity": -0.10}},
+      {"id": "R2", "label": "чуть глубже", "delta": {"depth": 0.08, "control_depth": -0.05}},
+      {"id": "R3", "label": "минимальная глубина", "delta": {"depth": -0.08}}
+    ]
+  },
+  {
+    "id": "P0023",
+    "name": "Сидя боком",
+    "tags": ["seated", "side"],
+    "base_vector": {"depth": 0.42, "tilt": 0.05, "hip_open": 0.35, "lumbar_load": 0.15, "knee_load": 0.20, "control_depth": 0.78, "rhythm_intensity": 0.32, "closeness": 0.80, "front_pressure": 0.32, "back_pressure": 0.22},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "медленно", "delta": {"rhythm_intensity": -0.10}},
+      {"id": "R3", "label": "чуть шире", "delta": {"hip_open": 0.10}}
+    ]
+  },
+  {
+    "id": "P0024",
+    "name": "Сидя сзади",
+    "tags": ["seated", "rear_entry"],
+    "base_vector": {"depth": 0.60, "tilt": 0.20, "hip_open": 0.40, "lumbar_load": 0.25, "knee_load": 0.25, "control_depth": 0.55, "rhythm_intensity": 0.45, "closeness": 0.55, "front_pressure": 0.18, "back_pressure": 0.48},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "контроль глубины", "delta": {"control_depth": 0.10, "depth": -0.06}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.12}}
+    ]
+  },
+  {
+    "id": "P0025",
+    "name": "Сидя на краю",
+    "tags": ["seated", "bed_edge", "medium_depth"],
+    "base_vector": {"depth": 0.55, "tilt": 0.10, "hip_open": 0.45, "lumbar_load": 0.20, "knee_load": 0.20, "control_depth": 0.65, "rhythm_intensity": 0.45, "closeness": 0.70, "front_pressure": 0.35, "back_pressure": 0.30},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "подушка", "delta": {"tilt": 0.10, "depth": 0.08}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.10}}
+    ]
+  },
+
+  {
+    "id": "P0026",
+    "name": "Стоя лицом к лицу",
+    "tags": ["standing", "high_closeness", "medium_depth"],
+    "base_vector": {"depth": 0.55, "tilt": 0.0, "hip_open": 0.35, "lumbar_load": 0.35, "knee_load": 0.25, "control_depth": 0.55, "rhythm_intensity": 0.55, "closeness": 0.75, "front_pressure": 0.40, "back_pressure": 0.25},
+    "ranges": [
+      {"id": "R1", "label": "с опорой", "delta": {"lumbar_load": -0.08, "control_depth": 0.05}},
+      {"id": "R2", "label": "медленно", "delta": {"rhythm_intensity": -0.15}},
+      {"id": "R3", "label": "минимальная глубина", "delta": {"depth": -0.10, "control_depth": 0.05}}
+    ]
+  },
+  {
+    "id": "P0027",
+    "name": "Стоя сзади",
+    "tags": ["standing", "rear_entry", "high_depth"],
+    "base_vector": {"depth": 0.75, "tilt": 0.25, "hip_open": 0.35, "lumbar_load": 0.45, "knee_load": 0.30, "control_depth": 0.30, "rhythm_intensity": 0.65, "closeness": 0.30, "front_pressure": 0.15, "back_pressure": 0.55},
+    "ranges": [
+      {"id": "R1", "label": "с опорой", "delta": {"lumbar_load": -0.10, "control_depth": 0.05}},
+      {"id": "R2", "label": "меньше глубины", "delta": {"depth": -0.12, "control_depth": 0.08}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.15}}
+    ]
+  },
+  {
+    "id": "P0028",
+    "name": "Стоя у стены",
+    "tags": ["standing", "high_closeness"],
+    "base_vector": {"depth": 0.50, "tilt": 0.05, "hip_open": 0.30, "lumbar_load": 0.30, "knee_load": 0.20, "control_depth": 0.60, "rhythm_intensity": 0.50, "closeness": 0.80, "front_pressure": 0.38, "back_pressure": 0.22},
+    "ranges": [
+      {"id": "R1", "label": "с опорой", "delta": {"lumbar_load": -0.08, "control_depth": 0.05}},
+      {"id": "R2", "label": "медленно", "delta": {"rhythm_intensity": -0.12}},
+      {"id": "R3", "label": "чуть глубже", "delta": {"depth": 0.10, "control_depth": -0.05}}
+    ]
+  },
+  {
+    "id": "P0029",
+    "name": "Стоя с минимальным раскрытием",
+    "tags": ["standing", "low_hip_open", "medium_depth"],
+    "base_vector": {"depth": 0.45, "tilt": 0.0, "hip_open": 0.20, "lumbar_load": 0.28, "knee_load": 0.18, "control_depth": 0.65, "rhythm_intensity": 0.42, "closeness": 0.70, "front_pressure": 0.32, "back_pressure": 0.18},
+    "ranges": [
+      {"id": "R1", "label": "медленно", "delta": {"rhythm_intensity": -0.10}},
+      {"id": "R2", "label": "минимальная глубина", "delta": {"depth": -0.10}},
+      {"id": "R3", "label": "с опорой", "delta": {"lumbar_load": -0.06}}
+    ]
+  },
+  {
+    "id": "P0030",
+    "name": "Стоя с опорой на поверхность",
+    "tags": ["standing", "floor_support", "rear_entry"],
+    "base_vector": {"depth": 0.65, "tilt": 0.25, "hip_open": 0.35, "lumbar_load": 0.40, "knee_load": 0.25, "control_depth": 0.40, "rhythm_intensity": 0.55, "closeness": 0.40, "front_pressure": 0.18, "back_pressure": 0.48},
+    "ranges": [
+      {"id": "R1", "label": "наклон вперёд", "delta": {"tilt": 0.20, "depth": 0.08}},
+      {"id": "R2", "label": "меньше глубины", "delta": {"depth": -0.10, "control_depth": 0.08}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.12}}
+    ]
+  },
+
+  {
+    "id": "P0031",
+    "name": "Край кровати лицом к лицу",
+    "tags": ["bed_edge", "high_closeness", "medium_depth"],
+    "base_vector": {"depth": 0.55, "tilt": 0.05, "hip_open": 0.45, "lumbar_load": 0.20, "knee_load": 0.20, "control_depth": 0.60, "rhythm_intensity": 0.48, "closeness": 0.78, "front_pressure": 0.40, "back_pressure": 0.25},
+    "ranges": [
+      {"id": "R1", "label": "подушка", "delta": {"tilt": 0.10, "depth": 0.08}},
+      {"id": "R2", "label": "медленно", "delta": {"rhythm_intensity": -0.12}},
+      {"id": "R3", "label": "минимальная глубина", "delta": {"depth": -0.10, "control_depth": 0.05}}
+    ]
+  },
+  {
+    "id": "P0032",
+    "name": "Край кровати сзади",
+    "tags": ["bed_edge", "rear_entry", "high_depth"],
+    "base_vector": {"depth": 0.75, "tilt": 0.25, "hip_open": 0.45, "lumbar_load": 0.45, "knee_load": 0.30, "control_depth": 0.35, "rhythm_intensity": 0.62, "closeness": 0.35, "front_pressure": 0.15, "back_pressure": 0.55},
+    "ranges": [
+      {"id": "R1", "label": "меньше глубины", "delta": {"depth": -0.12, "control_depth": 0.10}},
+      {"id": "R2", "label": "наклон вперёд", "delta": {"tilt": 0.20, "depth": 0.08}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.15}}
+    ]
+  },
+  {
+    "id": "P0033",
+    "name": "Край кровати сидя",
+    "tags": ["bed_edge", "seated", "high_control"],
+    "base_vector": {"depth": 0.50, "tilt": 0.05, "hip_open": 0.45, "lumbar_load": 0.18, "knee_load": 0.18, "control_depth": 0.75, "rhythm_intensity": 0.40, "closeness": 0.75, "front_pressure": 0.35, "back_pressure": 0.25},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "контроль глубины", "delta": {"control_depth": 0.10, "depth": -0.06}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.10}}
+    ]
+  },
+  {
+    "id": "P0034",
+    "name": "Край кровати мягко",
+    "tags": ["bed_edge", "low_depth", "high_closeness"],
+    "base_vector": {"depth": 0.42, "tilt": 0.05, "hip_open": 0.40, "lumbar_load": 0.15, "knee_load": 0.15, "control_depth": 0.70, "rhythm_intensity": 0.32, "closeness": 0.85, "front_pressure": 0.35, "back_pressure": 0.18},
+    "ranges": [
+      {"id": "R1", "label": "медленно", "delta": {"rhythm_intensity": -0.10}},
+      {"id": "R2", "label": "минимальная глубина", "delta": {"depth": -0.08}},
+      {"id": "R3", "label": "подушка", "delta": {"tilt": 0.10}}
+    ]
+  },
+  {
+    "id": "P0035",
+    "name": "Край кровати с контролем",
+    "tags": ["bed_edge", "high_control", "medium_depth"],
+    "base_vector": {"depth": 0.55, "tilt": 0.10, "hip_open": 0.45, "lumbar_load": 0.22, "knee_load": 0.20, "control_depth": 0.72, "rhythm_intensity": 0.45, "closeness": 0.72, "front_pressure": 0.38, "back_pressure": 0.25},
+    "ranges": [
+      {"id": "R1", "label": "контроль глубины", "delta": {"control_depth": 0.10, "depth": -0.06}},
+      {"id": "R2", "label": "чуть глубже", "delta": {"depth": 0.10, "control_depth": -0.05}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.10}}
+    ]
+  },
+
+  {
+    "id": "P0036",
+    "name": "На поверхности с опорой (вперед)",
+    "tags": ["floor_support", "rear_entry"],
+    "base_vector": {"depth": 0.65, "tilt": 0.30, "hip_open": 0.45, "lumbar_load": 0.38, "knee_load": 0.25, "control_depth": 0.40, "rhythm_intensity": 0.55, "closeness": 0.35, "front_pressure": 0.15, "back_pressure": 0.48},
+    "ranges": [
+      {"id": "R1", "label": "наклон вперёд", "delta": {"tilt": 0.20, "depth": 0.08}},
+      {"id": "R2", "label": "меньше глубины", "delta": {"depth": -0.10, "control_depth": 0.08}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.12}}
+    ]
+  },
+  {
+    "id": "P0037",
+    "name": "На поверхности с опорой (боком)",
+    "tags": ["floor_support", "side"],
+    "base_vector": {"depth": 0.45, "tilt": 0.10, "hip_open": 0.40, "lumbar_load": 0.20, "knee_load": 0.20, "control_depth": 0.70, "rhythm_intensity": 0.38, "closeness": 0.70, "front_pressure": 0.30, "back_pressure": 0.25},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "контроль глубины", "delta": {"control_depth": 0.10, "depth": -0.06}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.10}}
+    ]
+  },
+  {
+    "id": "P0038",
+    "name": "На поверхности мягко",
+    "tags": ["floor_support", "low_depth", "high_closeness"],
+    "base_vector": {"depth": 0.38, "tilt": 0.05, "hip_open": 0.35, "lumbar_load": 0.15, "knee_load": 0.12, "control_depth": 0.78, "rhythm_intensity": 0.30, "closeness": 0.82, "front_pressure": 0.32, "back_pressure": 0.18},
+    "ranges": [
+      {"id": "R1", "label": "медленно", "delta": {"rhythm_intensity": -0.10}},
+      {"id": "R2", "label": "минимальная глубина", "delta": {"depth": -0.08}},
+      {"id": "R3", "label": "чуть шире", "delta": {"hip_open": 0.10}}
+    ]
+  },
+  {
+    "id": "P0039",
+    "name": "С минимальной нагрузкой на поясницу",
+    "tags": ["low_lumbar_load", "side"],
+    "base_vector": {"depth": 0.40, "tilt": 0.0, "hip_open": 0.35, "lumbar_load": 0.08, "knee_load": 0.12, "control_depth": 0.78, "rhythm_intensity": 0.32, "closeness": 0.80, "front_pressure": 0.33, "back_pressure": 0.18},
+    "ranges": [
+      {"id": "R1", "label": "прямо", "delta": {}},
+      {"id": "R2", "label": "контроль глубины", "delta": {"control_depth": 0.10, "depth": -0.06}},
+      {"id": "R3", "label": "медленно", "delta": {"rhythm_intensity": -0.10}}
+    ]
+  },
+  {
+    "id": "P0040",
+    "name": "Максимальный контроль глубины",
+    "tags": ["high_control", "seated"],
+    "base_vector": {"depth": 0.42, "tilt": 0.0, "hip_open": 0.40, "lumbar_load": 0.18, "knee_load": 0.18, "control_depth": 0.90, "rhythm_intensity": 0.32, "closeness": 0.85, "front_pressure": 0.35, "back_pressure": 0.20},
+    "ranges": [
+      {"id": "R1", "label": "медленно", "delta": {"rhythm_intensity": -0.10}},
+      {"id": "R2", "label": "чуть глубже", "delta": {"depth": 0.08, "control_depth": -0.05}},
+      {"id": "R3", "label": "минимальная глубина", "delta": {"depth": -0.08}}
+    ]
+  }
+]
