@@ -19,7 +19,7 @@ def render_with_roles(text: str, gender: str) -> str:
     # если хочешь гетеро-предположение:
     # partner = "партнёрша" if gender == "male" else "партнёр"
 
-    you = "ты"
+    you = "партнерша"
 
     return (
         text.replace("{you}", you)
