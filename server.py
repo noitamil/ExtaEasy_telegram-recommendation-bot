@@ -1,0 +1,152 @@
+"""ExtaEasy server: one process for the web app, the LLM endpoint and the Telegram bot.
+
+- GET  /            → the web app (works in a browser by link and as a Telegram Mini App)
+- POST /api/llm     → OpenAI call for the app (the key never reaches the browser)
+- Telegram bot      → /start shows an "Open ExtaEasy" button; the chat menu button opens the app too
+
+Run locally:  uvicorn server:app --reload
+Railway:      Procfile → web: uvicorn server:app --host 0.0.0.0 --port $PORT
+"""
+import asyncio
+import json
+import logging
+import os
+import time
+from collections import defaultdict, deque
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from aiogram import Bot, Dispatcher, Router
+from aiogram.filters import Command, CommandStart
+from aiogram.types import (InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message,
+                           ReplyKeyboardRemove, WebAppInfo)
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+
+from config import BOT_TOKEN, OPENAI_API_KEY, OPENAI_MODEL
+
+log = logging.getLogger("extaeasy")
+logging.basicConfig(level=logging.INFO)
+
+WEBAPP_URL = os.getenv("WEBAPP_URL", "").rstrip("/")  # e.g. https://extaeasy.up.railway.app
+INDEX = Path(__file__).resolve().parent / "webapp" / "index.html"
+bot = Bot(BOT_TOKEN)
+BOT_USERNAME = ""
+
+# ---------------------------------------------------------------- bot
+
+router = Router()
+
+
+def open_kb():
+    if not WEBAPP_URL:
+        return None
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Open ExtaEasy", web_app=WebAppInfo(url=WEBAPP_URL))]])
+
+
+@router.message(CommandStart())
+async def start(message: Message):
+    await message.answer("🫶", reply_markup=ReplyKeyboardRemove())  # clears the old v1 keyboard
+    text = ("ExtaEasy — find out what you’re really into, and how to say it.\n\n"
+            "Private, for adults 18+. Your partner sees nothing unless you share it.")
+    if not WEBAPP_URL:
+        text += "\n\n(The app link isn’t configured yet.)"
+    await message.answer(text, reply_markup=open_kb())
+
+
+@router.message(Command("privacy"))
+async def privacy(message: Message):
+    await message.answer("Your answers are stored on your device inside the app. Nothing is sent to your partner "
+                         "unless you press share. AI requests go to OpenAI without your Telegram name.")
+
+
+@router.message()
+async def any_message(message: Message):
+    await message.answer("Everything lives in the app 👇", reply_markup=open_kb())
+
+
+async def run_bot():
+    global BOT_USERNAME
+    dp = Dispatcher()
+    dp.include_router(router)
+    me = await bot.get_me()
+    BOT_USERNAME = me.username
+    if WEBAPP_URL:
+        await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="Open", web_app=WebAppInfo(url=WEBAPP_URL)))
+    await dp.start_polling(bot, handle_signals=False)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    task = asyncio.create_task(run_bot())
+    yield
+    task.cancel()
+    await bot.session.close()
+
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
+
+# ---------------------------------------------------------------- web app
+
+
+@app.get("/", response_class=HTMLResponse)
+async def index():
+    html = INDEX.read_text(encoding="utf-8")
+    return html.replace("__BOT_USERNAME__", BOT_USERNAME or "")
+
+
+@app.get("/health")
+async def health():
+    return {"ok": True}
+
+# ---------------------------------------------------------------- LLM endpoint
+
+_hits: dict = defaultdict(deque)
+LIMIT, WINDOW = 20, 60  # requests per minute per client — protects the OpenAI key from abuse
+
+MODELS = {"quick": OPENAI_MODEL, "default": OPENAI_MODEL, "complex": OPENAI_MODEL}
+
+
+def _rate_ok(key: str) -> bool:
+    now, q = time.time(), _hits[key]
+    while q and now - q[0] > WINDOW:
+        q.popleft()
+    if len(q) >= LIMIT:
+        return False
+    q.append(now)
+    return True
+
+
+@app.post("/api/llm")
+async def llm(request: Request):
+    if not OPENAI_API_KEY:
+        raise HTTPException(503, "AI is not configured")
+    client_key = request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0]
+    if not _rate_ok(client_key):
+        raise HTTPException(429, "Too many requests")
+    body = await request.json()
+    inp, want_json = body.get("input"), bool(body.get("json"))
+    if isinstance(inp, str):
+        messages = [{"role": "user", "content": inp[:20000]}]
+    elif isinstance(inp, list):
+        messages = [{"role": m.get("role", "user"), "content": str(m.get("content", ""))[:20000]} for m in inp[-20:]]
+    else:
+        raise HTTPException(400, "bad input")
+
+    from openai import AsyncOpenAI
+    client = AsyncOpenAI(api_key=OPENAI_API_KEY)
+    kwargs = {"model": MODELS.get(body.get("tier"), OPENAI_MODEL), "messages": messages, "temperature": 0.6}
+    if want_json:
+        kwargs["response_format"] = {"type": "json_object"}
+    try:
+        r = await client.chat.completions.create(**kwargs)
+    except Exception:
+        log.exception("openai failed")
+        raise HTTPException(502, "AI error")
+    text = r.choices[0].message.content or ""
+    if want_json:
+        try:
+            return JSONResponse({"value": json.loads(text)})
+        except ValueError:
+            raise HTTPException(502, "AI returned invalid JSON")
+    return JSONResponse({"text": text})
