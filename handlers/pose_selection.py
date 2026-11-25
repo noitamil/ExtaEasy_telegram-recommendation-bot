@@ -8,6 +8,23 @@ from logic.poses_db import CATEGORIES, poses_by_category, POSES
 from logic.hybrid_recommender import recommend
 
 router = Router()
+def render_with_roles(text: str, gender: str) -> str:
+    """
+    gender: "male" или "female"
+    """
+
+    # можно оставить нейтрально
+    partner = "партнёр"
+
+    # если хочешь гетеро-предположение:
+    # partner = "партнёрша" if gender == "male" else "партнёр"
+
+    you = "партнерша"
+
+    return (
+        text.replace("{you}", you)
+            .replace("{partner}", partner)
+    )
 
 def find_category_key_by_label(label: str) -> str | None:
     for key, lab in CATEGORIES:
@@ -23,6 +40,42 @@ def find_pose_by_name(name: str):
 
 def clean_pose_button_text(text: str) -> str:
     return text.replace("✅ ", "").strip()
+def format_pose_for_result(pose_name: str, gender: str) -> str:
+    pure_name = pose_name.split(" — ")[0].strip()
+
+    pose = find_pose_by_name(pure_name)
+    if not pose:
+        return f"— {pose_name}"
+
+    desc = pose.get("desc_ru")
+    how = pose.get("how_ru")
+    tips = pose.get("tips_ru")
+
+    if desc:
+        desc = render_with_roles(desc, gender)
+
+    if isinstance(how, list):
+        how = [render_with_roles(step, gender) for step in how]
+    else:
+        how = []
+
+    if isinstance(tips, list):
+        tips = [render_with_roles(t, gender) for t in tips]
+    else:
+        tips = []
+
+    lines = [f"— {pose['name']}"]
+
+    if desc:
+        lines.append(f"  {desc}")
+
+    for i, step in enumerate(how[:3], start=1):
+        lines.append(f"  {i}) {step}")
+
+    if tips:
+        lines.append(f"  💡 {tips[0]}")
+
+    return "\n".join(lines)
 
 @router.message(Flow.select_poses, F.text == "🧹 Очистить выбор")
 async def clear_selection(message: Message, state: FSMContext):
@@ -78,6 +131,7 @@ async def paginate_poses(message: Message, state: FSMContext):
 @router.message(Flow.select_poses, F.text.startswith("✔️ Готово"))
 async def done_selection(message: Message, state: FSMContext):
     data = await state.get_data()
+    gender = data.get("gender", "female")
     selected = data.get("selected", [])
 
     if not (2 <= len(selected) <= 10):
@@ -100,16 +154,18 @@ async def done_selection(message: Message, state: FSMContext):
 
     chosen = "\n".join([f"— {x['pose_name']} — {x['range_label']}" for x in selected])
     lines = []
-    lines.append("✅ Ты выбрала:")
+    lines.append("✅ Ты выбрал:" if gender == "male" else "✅ Ты выбрала:")
     lines.append(chosen)
     lines.append("")
     lines.append("🔥 Самые вероятно комфортные:")
     for name, _ in top:
-        lines.append(f"— {name}")
+        lines.append(format_pose_for_result(name, gender))
+        lines.append("")
     lines.append("")
     lines.append("✨ Возможные варианты:")
     for name, _ in alt:
-        lines.append(f"— {name}")
+        lines.append(format_pose_for_result(name, gender))
+        lines.append("")
     lines.append("")
     lines.append("Нажми Start, если хочешь пройти заново, или End чтобы завершить.")
 

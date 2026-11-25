@@ -1,58 +1,81 @@
-from dotenv import load_dotenv
-load_dotenv()
-
-
 import asyncio
-from aiogram import Bot, Dispatcher, Router, F
-from aiogram.filters import CommandStart
-from aiogram.types import Message
-from aiogram.fsm.storage.memory import MemoryStorage
+import logging
+
+from aiogram import Bot, Dispatcher, F, Router
+from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
+from aiogram.fsm.storage.memory import MemoryStorage
+from aiogram.types import (BotCommand, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message,
+                           ReplyKeyboardRemove)
 
+import storage
 from config import BOT_TOKEN
-from states import Flow
-from keyboards import start_kb, gender_kb
-
-from handlers.gender import router as gender_router
-from handlers.size_flow import router as size_router
-from handlers.pelvis_flow import router as pelvis_router
-from handlers.pose_selection import router as pose_router
-from handlers.pose_ranges import router as range_router
+from handlers.deep_flow import router as deep_router
+from handlers.flow_v2 import router as v2_router, send_start
+from logic import llm
 
 root = Router()
 
+AGE_KB = InlineKeyboardMarkup(inline_keyboard=[
+    [InlineKeyboardButton(text="Да, мне есть 18", callback_data="age:ok")],
+    [InlineKeyboardButton(text="Нет", callback_data="age:no")]])
+
+
 @root.message(CommandStart())
 async def cmd_start(message: Message, state: FSMContext):
-    await state.clear()
-    await message.answer("Привет! Это ExtaEasy bot 🫂 Я помогу тебе лучше понять свое тело и разнообразить личную жизнь! Просто нажми Start, чтобы начать 🫶", reply_markup=start_kb())
+    await message.answer("🫶", reply_markup=ReplyKeyboardRemove())  # remove the old v1 keyboard
+    if not storage.age_ok(message.from_user.id):
+        return await message.answer("Этот бот для взрослых. Тебе есть 18?", reply_markup=AGE_KB)
+    await send_start(message, state)
 
-@root.message(F.text == "▶️ Start")
-async def start_flow(message: Message, state: FSMContext):
-    await state.clear()
-    await state.set_state(Flow.gender)
-    await state.update_data(selected=[], pose_category=None, pose_page=0)
-    await message.answer("Выбери свой пол:", reply_markup=gender_kb())
 
-@root.message(F.text == "⏹ End")
-async def end_flow(message: Message, state: FSMContext):
-    await state.clear()
-    await message.answer("Твой выбор завершить сессию. Просто нажми Start, если захочешь снова 🫶", reply_markup=start_kb())
+@root.callback_query(F.data == "age:ok")
+async def age_ok(c: CallbackQuery, state: FSMContext):
+    storage.set_age_ok(c.from_user.id)
+    await c.message.edit_text("Спасибо ✓")
+    await c.answer()
+    await send_start(c.message, state)
 
-@root.message(F.text == "❌ Quit")
-async def quit_flow(message: Message, state: FSMContext):
+
+@root.callback_query(F.data == "age:no")
+async def age_no(c: CallbackQuery):
+    await c.message.edit_text("Тогда этот бот пока не для тебя. Возвращайся, когда исполнится 18 🫶")
+    await c.answer()
+
+
+@root.message(F.text.in_({"▶️ Start", "⏹ End", "❌ Quit"}))
+async def legacy_buttons(message: Message, state: FSMContext):
+    await message.answer("Бот обновился ✨ Нажми /start", reply_markup=ReplyKeyboardRemove())
+
+
+@root.message(Command("privacy"))
+async def cmd_privacy(message: Message):
+    await message.answer("🔒 Твои ответы видишь только ты. Партнёру ничего не отправляется без твоего действия.\n"
+                         "Голосовые расшифровываются и сразу удаляются.\n"
+                         "/forget — удалить все мои данные.")
+
+
+@root.message(Command("forget"))
+async def cmd_forget(message: Message, state: FSMContext):
+    storage.forget(message.from_user.id)
     await state.clear()
-    await message.answer("Хорошо, выхожу. Просто нажми Start, если захочешь снова 🫶", reply_markup=start_kb())
+    await message.answer("Готово: все твои ответы и профиль удалены. /start — начать заново.")
+
 
 async def main():
+    logging.basicConfig(level=logging.INFO)
+    storage.init()
     bot = Bot(BOT_TOKEN)
+    await bot.set_my_commands([BotCommand(command="start", description="Подобрать позы"),
+                               BotCommand(command="privacy", description="Приватность"),
+                               BotCommand(command="forget", description="Удалить мои данные")])
+    logging.info("OpenAI layer: %s", "on" if llm.available() else "off (no OPENAI_API_KEY)")
     dp = Dispatcher(storage=MemoryStorage())
     dp.include_router(root)
-    dp.include_router(gender_router)
-    dp.include_router(size_router)
-    dp.include_router(pelvis_router)
-    dp.include_router(pose_router)
-    dp.include_router(range_router)
+    dp.include_router(deep_router)  # before v2: v2 has a catch-all fallback handler
+    dp.include_router(v2_router)
     await dp.start_polling(bot)
+
 
 if __name__ == "__main__":
     asyncio.run(main())

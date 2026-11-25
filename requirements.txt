@@ -1,3 +1,7 @@
 aiogram==3.24.0
 python-dotenv==1.2.1
 numpy==2.4.0
+openai>=1.40,<3
+cryptography>=42
+fastapi>=0.110
+uvicorn>=0.29

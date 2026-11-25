@@ -17,3 +17,11 @@ __MACOSX/
 
 # exports
 exportToHTML/
+
+# local envs & backups
+.venv/
+venv/
+_backup_v1/
+
+# local database
+data/*.db
