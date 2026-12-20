@@ -2,7 +2,8 @@
 
 **Web app + Telegram Mini App + bot — one server (`server.py`).**
 
-- `webapp/index.html` — the app: Know yourself (modules → your card + partner card), Play (pose finder, LLM scenario, pose deck), Us (spark).
+- `webapp/` — the app v0.2 (light design): Today (daily insight), Us (question of the day, answer privately → reveal together), Body (biomechanics: variations, angle and pace → tonight's three), Profile. Plain ES modules, no build step. Source of truth: the `extaeasy-app` project (copy its `index.html`, `src/` and `public/` here).
+- `webapp-legacy/index.html` — the previous app, still served at `/legacy/`.
 - `server.py` — serves the app at `/`, the OpenAI endpoint at `/api/llm` (key stays on the server, 20 requests/min per client), and runs the Telegram bot: `/start` → «Open ExtaEasy», plus a menu button that opens the app.
 - The old bot flows (`main.py`, `handlers/`) are kept but not started.
 

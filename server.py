@@ -1,6 +1,7 @@
 """ExtaEasy server: one process for the web app, the LLM endpoint and the Telegram bot.
 
-- GET  /            → the web app (works in a browser by link and as a Telegram Mini App)
+- GET  /            → the web app v0.2 (static files in webapp/: works by link and as a Telegram Mini App)
+- GET  /legacy/     → the previous app (webapp-legacy/), kept for comparison
 - POST /api/llm     → OpenAI call for the app (the key never reaches the browser)
 - Telegram bot      → /start shows an "Open ExtaEasy" button; the chat menu button opens the app too
 
@@ -22,6 +23,7 @@ from aiogram.types import (InlineKeyboardButton, InlineKeyboardMarkup, MenuButto
                            ReplyKeyboardRemove, WebAppInfo)
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from config import BOT_TOKEN, OPENAI_API_KEY, OPENAI_MODEL
 
@@ -29,7 +31,8 @@ log = logging.getLogger("extaeasy")
 logging.basicConfig(level=logging.INFO)
 
 WEBAPP_URL = os.getenv("WEBAPP_URL", "").rstrip("/")  # e.g. https://extaeasy.up.railway.app
-INDEX = Path(__file__).resolve().parent / "webapp" / "index.html"
+WEBAPP_DIR = Path(__file__).resolve().parent / "webapp"
+LEGACY_INDEX = Path(__file__).resolve().parent / "webapp-legacy" / "index.html"
 bot = Bot(BOT_TOKEN)
 BOT_USERNAME = ""
 
@@ -47,8 +50,8 @@ def open_kb():
 @router.message(CommandStart())
 async def start(message: Message):
     await message.answer("🫶", reply_markup=ReplyKeyboardRemove())  # clears the old v1 keyboard
-    text = ("ExtaEasy — find out what you’re really into, and how to say it.\n\n"
-            "Private, for adults 18+. Your partner sees nothing unless you share it.")
+    text = ("ExtaEasy — a daily insight, a question you answer privately and reveal together, "
+            "and positions fitted to both of your bodies.\n\nPrivate, for adults 18+.")
     if not WEBAPP_URL:
         text += "\n\n(The app link isn’t configured yet.)"
     await message.answer(text, reply_markup=open_kb())
@@ -56,8 +59,8 @@ async def start(message: Message):
 
 @router.message(Command("privacy"))
 async def privacy(message: Message):
-    await message.answer("Your answers are stored on your device inside the app. Nothing is sent to your partner "
-                         "unless you press share. AI requests go to OpenAI without your Telegram name.")
+    await message.answer("Your answers are stored on your device inside the app. Your partner sees an answer only when "
+                         "you reveal it together. We don't read your Telegram profile or messages.")
 
 
 @router.message()
@@ -89,9 +92,9 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
 # ---------------------------------------------------------------- web app
 
 
-@app.get("/", response_class=HTMLResponse)
-async def index():
-    html = INDEX.read_text(encoding="utf-8")
+@app.get("/legacy/", response_class=HTMLResponse)
+async def legacy_index():
+    html = LEGACY_INDEX.read_text(encoding="utf-8")
     return html.replace("__BOT_USERNAME__", BOT_USERNAME or "")
 
 
@@ -150,3 +153,7 @@ async def llm(request: Request):
         except ValueError:
             raise HTTPException(502, "AI returned invalid JSON")
     return JSONResponse({"text": text})
+
+
+# ---------------------------------------------------------------- static app (registered last so /health and /api/* win)
+app.mount("/", StaticFiles(directory=WEBAPP_DIR, html=True), name="webapp")
