@@ -19,7 +19,7 @@ from pathlib import Path
 
 from aiogram import Bot, Dispatcher, Router
 from aiogram.filters import Command, CommandStart
-from aiogram.types import (InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message,
+from aiogram.types import (FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message,
                            ReplyKeyboardRemove, WebAppInfo)
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -33,6 +33,7 @@ logging.basicConfig(level=logging.INFO)
 WEBAPP_URL = os.getenv("WEBAPP_URL", "").rstrip("/")  # e.g. https://extaeasy.up.railway.app
 WEBAPP_DIR = Path(__file__).resolve().parent / "webapp"
 LEGACY_INDEX = Path(__file__).resolve().parent / "webapp-legacy" / "index.html"
+COVER = Path(__file__).resolve().parent / "assets" / "cover.png"
 bot = Bot(BOT_TOKEN)
 BOT_USERNAME = ""
 
@@ -47,14 +48,22 @@ def open_kb():
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Open ExtaEasy", web_app=WebAppInfo(url=WEBAPP_URL))]])
 
 
+WELCOME = ("<b>ExtaEasy</b>\n"
+           "Closer, every day.\n\n"
+           "• <b>Today</b> — one small insight about desire and closeness\n"
+           "• <b>Us</b> — a question you both answer privately, then reveal together\n"
+           "• <b>Body</b> — angles, pace and positions fitted to both of your bodies\n\n"
+           "Private, for adults 18+. Your partner sees an answer only when you reveal it together.")
+
+
 @router.message(CommandStart())
 async def start(message: Message):
-    await message.answer("🫶", reply_markup=ReplyKeyboardRemove())  # clears the old v1 keyboard
-    text = ("ExtaEasy — a daily insight, a question you answer privately and reveal together, "
-            "and positions fitted to both of your bodies.\n\nPrivate, for adults 18+.")
-    if not WEBAPP_URL:
-        text += "\n\n(The app link isn’t configured yet.)"
-    await message.answer(text, reply_markup=open_kb())
+    text = WELCOME if WEBAPP_URL else WELCOME + "\n\n(The app link isn’t configured yet.)"
+    try:
+        await message.answer_photo(FSInputFile(COVER), caption=text, parse_mode="HTML", reply_markup=open_kb())
+    except Exception:
+        log.exception("cover photo failed, sending text")
+        await message.answer(text, parse_mode="HTML", reply_markup=open_kb())
 
 
 @router.message(Command("privacy"))
