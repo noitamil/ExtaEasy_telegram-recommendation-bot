@@ -85,12 +85,20 @@ async def run_bot():
     BOT_USERNAME = me.username
     if WEBAPP_URL:
         await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="Open", web_app=WebAppInfo(url=WEBAPP_URL)))
+    # Polling and a webhook can't coexist: if this token ever had a webhook, Telegram sends updates there, not here.
+    info = await bot.get_webhook_info()
+    if info.url:
+        log.warning("Webhook was set to %s, removing it so polling works", info.url)
+    await bot.delete_webhook(drop_pending_updates=False)
+    log.info("Bot @%s polling, WEBAPP_URL=%s", BOT_USERNAME, WEBAPP_URL or "(not set)")
     await dp.start_polling(bot, handle_signals=False)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     task = asyncio.create_task(run_bot())
+    # Without this, a crash inside the bot task is silent and the web app keeps running alone.
+    task.add_done_callback(lambda t: t.cancelled() or (t.exception() and log.error("BOT STOPPED: %r", t.exception())))
     yield
     task.cancel()
     await bot.session.close()
