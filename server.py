@@ -25,7 +25,10 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from fastapi.middleware.cors import CORSMiddleware
+
 from config import BOT_TOKEN, OPENAI_API_KEY, OPENAI_MODEL
+from pairing import router as pair_router
 
 log = logging.getLogger("extaeasy")
 logging.basicConfig(level=logging.INFO)
@@ -170,6 +173,11 @@ async def llm(request: Request):
         except ValueError:
             raise HTTPException(502, "AI returned invalid JSON")
     return JSONResponse({"text": text})
+
+
+# ---------------------------------------------------------------- partner invites (iOS app and localhost call this cross-origin)
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["POST", "OPTIONS"], allow_headers=["content-type"])
+app.include_router(pair_router)
 
 
 # ---------------------------------------------------------------- static app (registered last so /health and /api/* win)

@@ -30,3 +30,13 @@ export function tgShare(text) {
   if (!w?.initData) return false;
   try { w.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${encodeURIComponent(text)}`); return true; } catch { return false; }
 }
+
+/** The startapp parameter of a direct link (t.me/bot/app?startapp=XYZ), or '' outside Telegram. */
+export function tgStartParam() {
+  try {
+    const w = tg();
+    if (w?.initDataUnsafe?.start_param) return w.initDataUnsafe.start_param;
+    const m = (location.hash + '&' + location.search).match(/tgWebAppStartParam=([^&]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  } catch { return ''; }
+}

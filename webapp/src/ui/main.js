@@ -9,9 +9,12 @@ import { track, trackAppOpened, setAnalyticsConsent, setCoupleId } from './analy
 import { insightForDay, dayIndex } from '../content/insights.js';
 import { questionForDay, SKIP_REASONS, PARTNER_QUESTIONS } from '../content/questions.js';
 import { orb, rings, fold, wave, orbits, ICONS } from './art.js';
-import { initTelegram, tgHaptic, tgShare } from './telegram.js';
+import { initTelegram, tgHaptic, tgShare, tgStartParam } from './telegram.js';
+import { PORTRAIT, PORTRAIT_TEXTS, MARKS, ZONE_MARKS, portraitDone } from '../content/portrait.js';
 
 initTelegram();
+// An invite opened from Telegram (t.me/extaeasy_app/link?startapp=CODE) lands here with the code.
+const START_CODE = normalizeCode(tgStartParam() || new URLSearchParams(location.search).get('startapp') || '');
 const app = document.getElementById('app');
 const STORE = 'extaeasy.v1';
 const SOLO_KEY = 'extaeasy.solo_email';
@@ -30,20 +33,21 @@ let result = null;
 let bodySession = null; // { start, viewed:Set } for biomechanics_session_completed
 let route = startRoute();
 
-function freshAnswers() { return { receiver: { anatomy: 'vaginal' }, giver: {}, favourite: {} }; }
+function freshAnswers() { return { mode: 'partner_away', receiver: { anatomy: 'vaginal' }, giver: {}, favourite: {} }; }
 function startRoute() {
+  if (START_CODE && !store.pair) return { name: 'join', code: START_CODE, auto: true };
   if (!store.onboarded) return { name: 'splash' };
   if (!store.consent?.sensitive) return { name: 'consent', resume: true };
   if (store.pair && !store.pair.done && store.pair.submitted) return { name: 'waiting' };
-  return { name: 'today' };
+  return { name: 'learn' };
 }
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
 const today = () => dayIndex(new Date());
 const secs = (from) => Math.max(0, Math.round((Date.now() - from) / 1000));
 
 const INTRO = [
-  ['Closer, every day.', 'One small insight a day, written for both of you.', 'Continue'],
-  ['Answer privately.\nReveal together.', 'A question a day. You see each other’s answer only once you’ve both replied.', 'Continue'],
+  ['Learn yourself first.', 'What turns you on, what doesn’t, where you’re comfortable. A private portrait, just for you.', 'Continue'],
+  ['Then bring your partner.', 'Connect through Telegram. Answer privately, reveal together, plan the evening as two.', 'Continue'],
   ['Fitted to your bodies.', 'Positions, angles and pace from biomechanics research, tuned to the two of you. 18+ only.', 'Begin'],
 ];
 
@@ -107,17 +111,17 @@ function render(animate = false) {
 }
 
 /* ---------- tab bar ---------- */
-const TABBED = new Set(['today', 'us', 'body', 'tonight', 'results', 'diary', 'diaryEntry', 'profile', 'invite']);
+const TABBED = new Set(['learn', 'today', 'us', 'body', 'tonight', 'results', 'diary', 'diaryEntry', 'profile', 'invite']);
 function tabBar() {
-  const tab = (label, name, target) => h('button', { class: 'tab' + (activeTab() === name ? ' on' : ''), 'aria-current': activeTab() === name ? 'page' : null, onclick: () => activeTab() !== name && go(target()) },
-    h('span', { html: ICONS[name] }), label);
+  const tab = (label, name, target, icon = name) => h('button', { class: 'tab' + (activeTab() === name ? ' on' : ''), 'aria-current': activeTab() === name ? 'page' : null, onclick: () => activeTab() !== name && go(target()) },
+    h('span', { html: ICONS[icon] }), label);
   return h('nav', { class: 'tabbar', 'aria-label': 'Main' },
-    tab('TODAY', 'today', () => ({ name: 'today' })),
-    tab('US', 'us', () => ({ name: 'us' })),
+    tab('LEARN', 'learn', () => ({ name: 'learn' }), 'today'),
     tab('BODY', 'body', () => ({ name: 'body' })),
+    tab('US', 'us', () => ({ name: 'us' })),
     tab('PROFILE', 'profile', () => ({ name: 'profile' })));
 }
-const activeTab = () => (route.name === 'today' ? 'today' : route.name.startsWith('us') ? 'us' : ['profile', 'invite'].includes(route.name) ? 'profile' : 'body');
+const activeTab = () => (['learn', 'today'].includes(route.name) ? 'learn' : route.name.startsWith('us') ? 'us' : ['profile', 'invite'].includes(route.name) ? 'profile' : 'body');
 
 /* ---------- views ---------- */
 const VIEWS = {
@@ -130,7 +134,7 @@ const VIEWS = {
     link('I have an invite code', () => go({ name: 'join' })), h('p', { class: 'small' }, '18+ · private by design')),
 
   join: () => {
-    const input = h('input', { class: 'field code', maxlength: '7', placeholder: 'K7Q-X4M', 'aria-label': 'Invite code', autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', autofocus: true });
+    const input = h('input', { value: route.code || '', class: 'field code', maxlength: '7', placeholder: 'K7Q-X4M', 'aria-label': 'Invite code', autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', autofocus: true });
     const msg = h('p', { class: 'small', 'aria-live': 'polite' });
     const send = btn('Join', async () => {
       const code = normalizeCode(input.value);
@@ -146,6 +150,7 @@ const VIEWS = {
       track('partner_invite_accepted', { invite_id: shortHash(r.code) });
       go({ name: 'age' });
     }, 'solid');
+    if (route.auto) { route.auto = false; setTimeout(() => send.click(), 300); }
     return h('section', {}, topBar(() => go({ name: 'splash' })), spacer(),
       h('h1', { class: 'hw' }, 'Join your partner'),
       h('p', { class: 'p' }, 'Enter the code your partner sent you. You answer only your own half, privately.'),
@@ -167,7 +172,7 @@ const VIEWS = {
     return h('section', {}, h('div', { class: 'top' }, backBtn(() => go(route.i ? { name: 'intro', i: route.i - 1 } : { name: 'age' })), dots(route.i, INTRO.length), h('div', { style: 'width:40px' })),
       art(shapes[route.i](), 'hero-art'),
       h('h1', { class: 'hw xl pre-line' }, t), h('p', { class: 'p' }, b), spacer(),
-      btn(cta, () => go(last ? (answers.joined ? { name: 'consent' } : { name: 'mode' }) : { name: 'intro', i: route.i + 1 }), 'solid'));
+      btn(cta, () => go(last ? { name: 'consent' } : { name: 'intro', i: route.i + 1 }), 'solid'));
   },
 
   mode: () => {
@@ -254,6 +259,71 @@ const VIEWS = {
         store.account = { provider: 'email', email: em.value.trim(), at: new Date().toISOString(), stub: true }; save();
         track('account_created', { signup_method: 'email' }); finishOnboarding();
       }, 'solid'));
+  },
+
+  /* ===== Learn yourself (portrait) ===== */
+  learn: () => {
+    const P = store.portrait || {};
+    const done = portraitDone(P);
+    const ins = insightForDay(new Date());
+    const group = (mark) => PORTRAIT.flatMap((s) => s.items.filter(([id]) => P.marks?.[`${s.id}.${id}`] === mark).map(([, label]) => label));
+    const chips = (list) => h('div', { class: 'chips', style: 'justify-content:flex-start;margin-top:10px' }, list.map((t) => h('span', { class: 'chip on', style: 'display:inline-flex;align-items:center' }, t)));
+    const block = (title, list) => list.length ? h('div', { class: 'block' }, h('div', { class: 'lbl' }, title), chips(list)) : null;
+    const pairCard = store.pair?.done || answers.paired
+      ? h('button', { class: 'gcard', onclick: () => go({ name: 'us' }) }, art(rings()), h('div', { class: 'lbl' }, 'Connected'), h('h3', { style: 'margin-top:8px;max-width:72%' }, 'Tonight’s question'), h('span', { class: 'go', html: ICONS.arrow }))
+      : h('button', { class: 'gcard', onclick: () => go(answers.done ? { name: 'invite' } : { name: 'body' }) }, art(rings()), h('div', { class: 'lbl' }, 'Partner'), h('h3', { style: 'margin-top:8px;max-width:72%' }, 'Connect your partner in Telegram'), h('span', { class: 'go', html: ICONS.arrow }));
+    if (!done) return h('section', { class: 'feature' }, brandTop(),
+      h('div', { style: 'margin-top:14px' }, h('span', { class: 'chiplabel' }, 'Learn yourself')),
+      h('h1', { class: 'insight-title' }, 'Your portrait'),
+      h('p', { class: 'insight-body' }, 'What turns you on, what doesn’t, where you like to be touched and what’s off limits. About 3 minutes. Only you see it.'),
+      art(orb(), 'hero-art'),
+      btn(P.marks ? 'Continue my portrait' : 'Start', () => go({ name: 'portrait', i: 0 }), 'solid'),
+      h('button', { class: 'gcard dark', style: 'margin-top:16px', onclick: () => go({ name: 'body' }) }, art(fold(true)), h('h3', {}, 'Body'), h('p', { class: 'p' }, 'Positions, angles and pace that fit you'), h('span', { class: 'go', html: ICONS.arrow })),
+      pairCard, spacer());
+    return h('section', { class: 'feature' }, brandTop(),
+      h('div', { style: 'margin-top:14px' }, h('span', { class: 'chiplabel' }, 'Your portrait')),
+      h('h1', { class: 'insight-title' }, 'This is you'),
+      block('Turns you on', group('yes')),
+      block('Curious about', group('maybe')),
+      block('Not for you', group('no')),
+      P.texts?.hardno && h('div', { class: 'block' }, h('div', { class: 'lbl' }, 'Off limits'), h('p', { class: 'p left' }, P.texts.hardno)),
+      P.texts?.present && h('div', { class: 'block' }, h('div', { class: 'lbl' }, 'Helps you be present'), h('p', { class: 'p left' }, P.texts.present)),
+      link('Edit my portrait', () => go({ name: 'portrait', i: 0 })),
+      h('button', { class: 'gcard dark', style: 'margin-top:16px', onclick: () => go({ name: 'body' }) }, art(fold(true)), h('h3', {}, 'Body'), h('p', { class: 'p' }, answers.done ? 'Your positions, angles and pace' : 'Positions, angles and pace that fit you'), h('span', { class: 'go', html: ICONS.arrow })),
+      pairCard,
+      h('button', { class: 'gcard', onclick: () => go({ name: 'today' }) }, h('div', { class: 'lbl' }, 'Today’s insight'), h('h3', { style: 'margin-top:8px;max-width:80%' }, ins.title), h('span', { class: 'go', html: ICONS.arrow })),
+      spacer());
+  },
+
+  portrait: () => {
+    const P = (store.portrait ||= { marks: {}, texts: {} });
+    const steps = PORTRAIT.length + PORTRAIT_TEXTS.length;
+    const i = route.i;
+    const back = () => go(i ? { name: 'portrait', i: i - 1 } : { name: 'learn' });
+    const next = () => { save(); go(i + 1 < steps ? { name: 'portrait', i: i + 1 } : { name: 'learn' }); };
+    if (i < PORTRAIT.length) {
+      const sec = PORTRAIT[i];
+      const labels = sec.zones ? ZONE_MARKS : MARKS;
+      const row = ([id, label]) => {
+        const key = `${sec.id}.${id}`;
+        return h('div', { style: 'width:100%;text-align:left;margin-top:16px' }, h('div', { style: 'font-size:15px;font-weight:500;margin-bottom:6px' }, label),
+          h('div', { class: 'seg' }, Object.entries(labels).map(([v, t]) => h('button', { class: P.marks[key] === v ? 'on' : '', 'aria-pressed': String(P.marks[key] === v), onclick: () => { P.marks[key] = v; save(); haptic(); render(); } }, t))));
+      };
+      const all = sec.items.every(([id]) => P.marks[`${sec.id}.${id}`]);
+      return h('section', {}, h('div', { class: 'top' }, backBtn(back), bar(i, steps), h('div', { style: 'width:40px' })),
+        h('h1', { class: 'q' }, sec.title), h('p', { class: 'p' }, sec.hint),
+        sec.items.map(row), spacer(),
+        btn(all ? 'Next' : 'Mark all to continue', next, 'solid' + (all ? '' : ' muted')),
+        all ? null : link('Skip for now', next));
+    }
+    const t = PORTRAIT_TEXTS[i - PORTRAIT.length];
+    const ta = h('textarea', { class: 'field', rows: '5', placeholder: t.placeholder, 'aria-label': t.title });
+    ta.value = P.texts[t.id] || '';
+    ta.addEventListener('input', () => { P.texts[t.id] = ta.value.slice(0, 1000); save(); });
+    return h('section', {}, h('div', { class: 'top' }, backBtn(back), bar(i, steps), h('div', { style: 'width:40px' })),
+      h('h1', { class: 'q' }, t.title), h('p', { class: 'p' }, t.hint),
+      h('div', { class: 'fieldwrap' }, ta), spacer(),
+      btn(i + 1 < steps ? 'Next' : 'See my portrait', next, 'solid'));
   },
 
   /* ===== Feature A — Today (Daily Insight) ===== */
@@ -635,7 +705,8 @@ const VIEWS = {
       return h('section', {}, top, spacer(), h('h1', { class: 'hw' }, route.err ? 'No connection' : 'Making your code'), msg, spacer(),
         route.err ? btn('Try again', () => { route.err = null; render(); }, 'solid') : null);
     }
-    const text = `Let's try ExtaEasy together. ${APP_LINK ? `Get the app: ${APP_LINK}\n` : 'Get ExtaEasy, '}then tap \u201cI have an invite code\u201d and enter ${p.code}`;
+    const tgLink = `https://t.me/extaeasy_app/link?startapp=${p.code.replace('-', '')}`;
+    const text = `Let's try ExtaEasy together. Open this and you're connected to me: ${tgLink}\n(or enter the code ${p.code})`;
     const copy = async () => { try { await navigator.clipboard.writeText(text); msg.textContent = 'Copied.'; track('partner_invited', { invite_channel: 'copy' }); } catch { msg.textContent = text; } };
     const share = async () => {
       if (tgShare(text)) { track('partner_invited', { invite_channel: 'telegram' }); return; }
@@ -643,13 +714,13 @@ const VIEWS = {
     };
     return h('section', {}, top,
       h('h1', { class: 'hw' }, 'Invite your partner'),
-      h('p', { class: 'p' }, 'They open ExtaEasy, tap \u201cI have an invite code\u201d and answer their half privately. Your three positions appear for both of you.'),
+      h('p', { class: 'p' }, 'Send them the link in Telegram. It opens ExtaEasy and connects you. They answer their half privately, then your positions appear for both of you.'),
       h('div', { class: 'lbl', style: 'margin-top:30px' }, 'Your code'),
       h('div', { class: 'paircode', 'aria-label': `Code ${p.code.split('').join(' ')}` }, p.code),
       h('div', { class: 'block' }, h('div', { class: 'lbl' }, 'They will see'), h('p', { class: 'p left' }, '· Your three positions and the rhythm\n· Why each one fits them'),
         h('div', { class: 'lbl', style: 'margin-top:14px' }, "They won't see"), h('p', { class: 'p left' }, '· Your private answers\n· Your diary notes')),
       spacer(), btn('Send the code', share, 'solid'), link('Copy', copy), msg,
-      p.done ? null : link("I'll wait for them", () => go({ name: 'waiting' })));
+      p.done ? null : link("I'll wait for them", () => go({ name: 'waiting' })), link('Later', () => go({ name: 'learn' })));
   },
 
   waiting: () => {
@@ -811,7 +882,7 @@ function feedbackInsight(ins, day, score) {
 }
 
 /* ---------- flow logic ---------- */
-function finishOnboardingRoute() { return answers.joined ? { name: 'body' } : { name: 'today' }; }
+function finishOnboardingRoute() { return answers.joined ? { name: 'body' } : { name: 'learn' }; }
 function finishOnboarding() {
   store.onboarded = true;
   if (answers.mode === 'together' && !store.coupleId) {
